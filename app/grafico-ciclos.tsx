@@ -25,7 +25,7 @@ const fmtPausa = (s: number) =>
     : `${Math.round(s / 60)} min`;
 
 const ALTURA = 300;
-const M = { top: 16, right: 56, bottom: 28, left: 40 };
+const M = { top: 65, right: 56, bottom: 28, left: 40 };
 
 export default function GraficoCiclos({ pontos, takt, base }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -88,7 +88,14 @@ export default function GraficoCiclos({ pontos, takt, base }: Props) {
 
   return (
     <div ref={ref} className="grafico" onMouseLeave={() => setHover(null)}>
-      <svg width={largura} height={ALTURA} role="img" aria-label="Tempo de inspeção e ociosidade por leitura">
+      <svg
+        width="100%"
+        height={ALTURA}
+        viewBox={`0 0 ${largura} ${ALTURA}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Tempo de inspeção e ociosidade por leitura"
+      >
         {ticks.map((t) => (
           <g key={t}>
             <line x1={M.left} x2={M.left + w} y1={y(t)} y2={y(t)} className={t === 0 ? "eixo" : "grade"} />

@@ -12,6 +12,9 @@ import {
   type Resumo,
 } from "@/lib/metricas";
 import GraficoCiclos, { type PontoCiclo } from "./grafico-ciclos";
+import AbasDashboard from "./abas-dashboard";
+import GraficoSessoes from "./grafico-sessoes";
+import GraficoResultados from "./grafico-resultados";
 
 const FUSO = "America/Sao_Paulo";
 const OFFSET = "-03:00";
@@ -125,6 +128,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/">["searc
   );
 }
 
+
 function Conteudo({ resumo, limitePausa }: { resumo: Resumo; limitePausa: number }) {
   const { inspecao, ociosidade, ciclo } = resumo;
   const pctTakt = ciclo.n > 0 ? (resumo.ciclosNoTakt / ciclo.n) * 100 : null;
@@ -143,160 +147,181 @@ function Conteudo({ resumo, limitePausa }: { resumo: Resumo; limitePausa: number
   }));
 
   return (
-    <>
-      <section className="tiles">
-        <Tile
-          titulo="Ciclo médio"
-          valor={fs(ciclo.media)}
-          detalhe={
-            difTakt === null
-              ? "sem ciclos completos"
-              : difTakt <= 0
-                ? `✓ ${fs(-difTakt)} abaixo do takt`
-                : `✕ ${fs(difTakt)} acima do takt`
-          }
-          status={difTakt === null ? undefined : difTakt <= 0 ? "bom" : "ruim"}
-        />
-        <Tile
-          titulo="Inspeção média"
-          valor={fs(inspecao.media)}
-          detalhe={`mediana ${fs(inspecao.mediana)} · p90 ${fs(inspecao.p90)}`}
-        />
-        <Tile
-          titulo="Ociosidade média"
-          valor={fs(ociosidade.media)}
-          detalhe={`mediana ${fs(ociosidade.mediana)} · p90 ${fs(ociosidade.p90)}`}
-        />
-        <Tile
-          titulo="Ciclos dentro do takt"
-          valor={pctTakt === null ? "—" : `${pctTakt.toFixed(0)}%`}
-          detalhe={`${resumo.ciclosNoTakt} de ${ciclo.n} ciclos ≤ ${TAKT_SEGUNDOS} s`}
-        />
-        <Tile
-          titulo="Vs. base de 33 s"
-          valor={reducaoBase === null ? "—" : `${reducaoBase >= 0 ? "−" : "+"}${Math.abs(reducaoBase).toFixed(0)}%`}
-          detalhe={reducaoBase === null ? "" : reducaoBase >= 0 ? "redução no ciclo" : "aumento no ciclo"}
-        />
-        <Tile
-          titulo="Leituras / pausas"
-          valor={`${resumo.leituras.length} / ${resumo.pausas.quantidade}`}
-          detalhe={`${resumo.sessoes.length} sessões · ${fs(resumo.pausas.totalSegundos)} em pausa`}
-        />
-      </section>
+    <AbasDashboard
+      visaoGeral={
+        <>
+          <section className="tiles">
+            <Tile
+              titulo="Ciclo médio"
+              valor={fs(ciclo.media)}
+              detalhe={
+                difTakt === null
+                  ? "sem ciclos completos"
+                  : difTakt <= 0
+                    ? `✓ ${fs(-difTakt)} abaixo do takt`
+                    : `✕ ${fs(difTakt)} acima do takt`
+              }
+              status={difTakt === null ? undefined : difTakt <= 0 ? "bom" : "ruim"}
+            />
+            <Tile
+              titulo="Inspeção média"
+              valor={fs(inspecao.media)}
+              detalhe={`mediana ${fs(inspecao.mediana)} · p90 ${fs(inspecao.p90)}`}
+            />
+            <Tile
+              titulo="Ociosidade média"
+              valor={fs(ociosidade.media)}
+              detalhe={`mediana ${fs(ociosidade.mediana)} · p90 ${fs(ociosidade.p90)}`}
+            />
+            <Tile
+              titulo="Ciclos dentro do takt"
+              valor={pctTakt === null ? "—" : `${pctTakt.toFixed(0)}%`}
+              detalhe={`${resumo.ciclosNoTakt} de ${ciclo.n} ciclos ≤ ${TAKT_SEGUNDOS} s`}
+            />
+            <Tile
+              titulo="Vs. base de 33 s"
+              valor={reducaoBase === null ? "—" : `${reducaoBase >= 0 ? "−" : "+"}${Math.abs(reducaoBase).toFixed(0)}%`}
+              detalhe={reducaoBase === null ? "" : reducaoBase >= 0 ? "redução no ciclo" : "aumento no ciclo"}
+            />
+            <Tile
+              titulo="Leituras / pausas"
+              valor={`${resumo.leituras.length} / ${resumo.pausas.quantidade}`}
+              detalhe={`${resumo.sessoes.length} sessões · ${fs(resumo.pausas.totalSegundos)} em pausa`}
+            />
+          </section>
 
-      <section className="cartao">
-        <h2>Composição do ciclo médio</h2>
-        <p className="secundario">
-          Média de inspeção + média de ociosidade nos {ciclo.n} ciclos completos, comparadas ao
-          takt e à base.
-        </p>
-        <Composicao
-          inspecao={resumo.composicaoCiclo.inspecao}
-          ociosidade={resumo.composicaoCiclo.ociosidade}
-        />
-      </section>
+          <section className="cartao">
+            <h2>Composição do ciclo médio</h2>
+            <p className="secundario">
+              Média de inspeção + média de ociosidade nos {ciclo.n} ciclos completos, comparadas ao
+              takt e à base.
+            </p>
+            <Composicao
+              inspecao={resumo.composicaoCiclo.inspecao}
+              ociosidade={resumo.composicaoCiclo.ociosidade}
+            />
+          </section>
 
-      <section className="cartao">
-        <div className="titulo-com-legenda">
-          <h2>Tempo por leitura (s)</h2>
-          <div className="legenda">
-            <span><i className="chave inspecao" /> Inspeção</span>
-            <span><i className="chave ociosidade" /> Ociosidade</span>
-            <span><i className="chave-linha takt" /> Takt {TAKT_SEGUNDOS} s</span>
-            <span><i className="chave-linha base" /> Base {BASE_SEGUNDOS} s</span>
-          </div>
-        </div>
-        <p className="secundario">
-          Intervalos acima de {limitePausa} s entre a decisão e a próxima leitura contam como pausa
-          (linha vertical) e ficam fora das médias.
-        </p>
-        <GraficoCiclos pontos={pontos} takt={TAKT_SEGUNDOS} base={BASE_SEGUNDOS} />
-      </section>
+          <section className="cartao">
+            <h2>Desempenho por sessão</h2>
+            <p className="secundario">
+              Ciclo médio de cada sessão comparado ao takt de {TAKT_SEGUNDOS} segundos.
+            </p>
+            <GraficoSessoes sessoes={resumo.sessoes} takt={TAKT_SEGUNDOS} />
+          </section>
 
-      <section className="cartao">
-        <h2>Por sessão</h2>
-        <p className="secundario">Sessão = sequência de leituras sem pausa entre elas.</p>
-        <div className="tabela-rolagem">
-          <table>
-            <thead>
-              <tr>
-                <th>Sessão</th>
-                <th>Início</th>
-                <th>Fim</th>
-                <th className="num">Leituras</th>
-                <th className="num">Inspeção média</th>
-                <th className="num">Ociosidade média</th>
-                <th className="num">Ciclo médio</th>
-                <th className="num">Ciclo mín–máx</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resumo.sessoes.map((s) => (
-                <tr key={s.numero}>
-                  <td>{s.numero}</td>
-                  <td>{dataHora.format(s.inicio)}</td>
-                  <td>{dataHora.format(s.fim)}</td>
-                  <td className="num">{s.leituras}</td>
-                  <td className="num">{fs(s.inspecao.media)}</td>
-                  <td className="num">{fs(s.ociosidade.media)}</td>
-                  <td className={`num ${classeTakt(s.ciclo.media)}`}>{fs(s.ciclo.media)}</td>
-                  <td className="num">
-                    {s.ciclo.n ? `${fs(s.ciclo.min)} – ${fs(s.ciclo.max)}` : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+          <GraficoResultados leituras={resumo.leituras} />
 
-      <section className="cartao">
-        <h2>Detalhe por leitura</h2>
-        <div className="tabela-rolagem">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Leitura</th>
-                <th>Tag</th>
-                <th>Status</th>
-                <th className="num">Inspeção</th>
-                <th className="num">Ociosidade</th>
-                <th className="num">Ciclo</th>
-                <th>Motivos</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resumo.leituras.map((l) => (
-                <tr key={l.id}>
-                  <td>{l.id}</td>
-                  <td>{dataHoraSeg.format(l.leitura)}</td>
-                  <td>{l.tag}</td>
-                  <td>{l.status}</td>
-                  <td className="num">{fs(l.inspecao)}</td>
-                  <td className="num">
-                    {l.pausaDepois !== null ? (
-                      <span className="secundario">pausa {fs(l.pausaDepois, 0)}</span>
-                    ) : (
-                      fs(l.ociosidade)
-                    )}
-                  </td>
-                  <td className={`num ${classeTakt(l.ciclo)}`}>{fs(l.ciclo)}</td>
-                  <td className="secundario">{l.motivos.join(", ")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {resumo.descartadas > 0 && (
-          <p className="secundario">
-            {resumo.descartadas} registro(s) sem timestamp_leitura foram ignorados.
-          </p>
-        )}
-      </section>
-    </>
+          <section className="cartao">
+            <div className="titulo-com-legenda">
+              <h2>Tempo por leitura (s)</h2>
+              <div className="legenda">
+                <span><i className="chave inspecao" /> Inspeção</span>
+                <span><i className="chave ociosidade" /> Ociosidade</span>
+                <span><i className="chave-linha takt" /> Takt {TAKT_SEGUNDOS} s</span>
+                <span><i className="chave-linha base" /> Base {BASE_SEGUNDOS} s</span>
+              </div>
+            </div>
+            <p className="secundario">
+              Intervalos acima de {limitePausa} s entre a decisão e a próxima leitura contam como pausa
+              (linha vertical) e ficam fora das médias.
+            </p>
+            <GraficoCiclos pontos={pontos} takt={TAKT_SEGUNDOS} base={BASE_SEGUNDOS} />
+          </section>
+        </>
+      }
+      sessoes={
+        <>
+          <section className="cartao">
+            <h2>Por sessão</h2>
+            <p className="secundario">Sessão = sequência de leituras sem pausa entre elas.</p>
+            <div className="tabela-rolagem">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sessão</th>
+                    <th>Início</th>
+                    <th>Fim</th>
+                    <th className="num">Leituras</th>
+                    <th className="num">Inspeção média</th>
+                    <th className="num">Ociosidade média</th>
+                    <th className="num">Ciclo médio</th>
+                    <th className="num">Ciclo mín–máx</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {resumo.sessoes.map((s) => (
+                    <tr key={s.numero}>
+                      <td>{s.numero}</td>
+                      <td>{dataHora.format(s.inicio)}</td>
+                      <td>{dataHora.format(s.fim)}</td>
+                      <td className="num">{s.leituras}</td>
+                      <td className="num">{fs(s.inspecao.media)}</td>
+                      <td className="num">{fs(s.ociosidade.media)}</td>
+                      <td className={`num ${classeTakt(s.ciclo.media)}`}>{fs(s.ciclo.media)}</td>
+                      <td className="num">
+                        {s.ciclo.n ? `${fs(s.ciclo.min)} – ${fs(s.ciclo.max)}` : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      }
+      leituras={
+        <>
+          <section className="cartao">
+            <h2>Detalhe por leitura</h2>
+            <div className="tabela-rolagem">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Leitura</th>
+                    <th>Tag</th>
+                    <th>Status</th>
+                    <th className="num">Inspeção</th>
+                    <th className="num">Ociosidade</th>
+                    <th className="num">Ciclo</th>
+                    <th>Motivos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {resumo.leituras.map((l) => (
+                    <tr key={l.id}>
+                      <td>{l.id}</td>
+                      <td>{dataHoraSeg.format(l.leitura)}</td>
+                      <td>{l.tag}</td>
+                      <td>{l.status}</td>
+                      <td className="num">{fs(l.inspecao)}</td>
+                      <td className="num">
+                        {l.pausaDepois !== null ? (
+                          <span className="secundario">pausa {fs(l.pausaDepois, 0)}</span>
+                        ) : (
+                          fs(l.ociosidade)
+                        )}
+                      </td>
+                      <td className={`num ${classeTakt(l.ciclo)}`}>{fs(l.ciclo)}</td>
+                      <td className="secundario">{l.motivos.join(", ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {resumo.descartadas > 0 && (
+              <p className="secundario">
+                {resumo.descartadas} registro(s) sem timestamp_leitura foram ignorados.
+              </p>
+            )}
+          </section>
+        </>
+      }
+    />
   );
 }
+
 
 function classeTakt(v: number | null) {
   if (v === null) return "";
