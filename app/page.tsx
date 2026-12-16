@@ -14,7 +14,7 @@ import {
 import GraficoCiclos, { type PontoCiclo } from "./grafico-ciclos";
 import AbasDashboard from "./abas-dashboard";
 import GraficoSessoes from "./grafico-sessoes";
-
+import GraficoResultados from "./grafico-resultados";
 
 const FUSO = "America/Sao_Paulo";
 const OFFSET = "-03:00";
@@ -209,6 +209,8 @@ function Conteudo({ resumo, limitePausa }: { resumo: Resumo; limitePausa: number
             </p>
             <GraficoSessoes sessoes={resumo.sessoes} takt={TAKT_SEGUNDOS} />
           </section>
+
+          <GraficoResultados leituras={resumo.leituras} />
 
           <section className="cartao">
             <div className="titulo-com-legenda">
