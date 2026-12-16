@@ -40,7 +40,11 @@ body {
   font-size: 14px;
 }
 
-.pagina { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+.pagina {
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+}
 .cabecalho h1 { margin: 0 0 4px; font-size: 22px; }
 h2 { margin: 0 0 4px; font-size: 15px; }
 .secundario { color: var(--texto-2); margin: 0 0 12px; }
@@ -63,15 +67,19 @@ h2 { margin: 0 0 4px; font-size: 15px; }
 .limpar { color: var(--texto-2); }
 
 .tiles {
-  display: grid; gap: 12px; margin-bottom: 16px;
+  display: grid; gap: 12px; margin-bottom: 16px; 
+
+.tile-valor {
+  font-size: 23px;
+}
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 }
 .tile, .cartao {
   background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px;
 }
-.tile { padding: 14px 16px; }
+.tile {padding: 10px 12px; }
 .tile-titulo { color: var(--texto-2); font-size: 13px; }
-.tile-valor { font-size: 26px; font-weight: 600; margin: 4px 0 2px; }
+.tile-valor { font-size: 23px; font-weight: 600; margin: 4px 0 2px; }
 .tile-detalhe { color: var(--texto-2); font-size: 12px; }
 .tile-detalhe.bom { color: var(--bom); }
 .tile-detalhe.ruim { color: var(--ruim); }
@@ -145,3 +153,81 @@ td.secundario { white-space: normal; margin: 0; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 td.ok { color: var(--bom); }
 td.acima { color: var(--ruim); }
+
+.abas-dashboard {
+  margin-top: 20px;
+}
+
+.abas-navegacao {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.aba {
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.grafico-sessoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grafico-sessoes-legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.sessao-linha {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 55px;
+  align-items: center;
+  gap: 12px;
+}
+
+.sessao-nome,
+.sessao-valor {
+  font-size: 13px;
+}
+
+.sessao-valor {
+  text-align: right;
+  font-weight: 600;
+}
+
+.sessao-trilho {
+  position: relative;
+  height: 18px;
+  background: var(--borda);
+  border-radius: 4px;
+  overflow: visible;
+}
+
+.sessao-barra {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.sessao-barra.dentro-takt {
+  background: #16a34a;
+}
+
+.sessao-barra.acima-takt {
+  background: #dc2626;
+}
+
+.sessao-marcador-takt {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--texto);
+  z-index: 2;
+}
